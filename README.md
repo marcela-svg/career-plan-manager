@@ -28,3 +28,22 @@ Feed it `templates/competencies-input.yaml` (the rubric transcribed verbatim, in
 
 ## Example
 `examples/dm2-to-dm3/` — a sanitized case study of the real cycle this kit comes from: timeline, what the weekly cadence caught, and the final numbers (16/16 claimed competencies fully evidenced, submitted ahead of deadline).
+
+
+## How to use this system (anyone)
+
+**What you need:** a Claude account with the Linear and Google Drive connectors, and your career-track rubric (screenshots of the cards + your manager's "agreed expectations" comments).
+
+### 1 · Install the skill (once)
+Download this repository (**Code → Download ZIP**), zip the contents of the `career-plan-manager` folder (SKILL.md at the zip root) — or grab the ready-made `.skill` file from the latest **Release** — and upload it to Claude as a skill.
+
+### 2 · Fill the intake form
+Open the **Career Plan Intake** page (`intake/index.html` — download it and open it in your browser, or use the shared link in this repo's About section). Enter your cycle dates, pick the **Linear workspace** where your plan should live, and transcribe each competency **verbatim**: the card bullets and your manager's comment with its date (leave the comment empty if the competency has none — it is treated as a STRENGTH). The form generates your `competencies-input.yaml` and the exact kickoff command.
+
+### 3 · Run it in Claude
+Open a new Claude conversation with Linear + Drive connected and paste the command. The skill first verifies the workspace with `whoami` and **refuses to create anything in the wrong one** (Phase 0). It then builds: the rubric doc (verbatim) with the agreed-expectations comparison, the Linear project (one English ticket per competency), the Consolidated Learning Plan dated backwards from your deadline, the Drive evidence folder shared with your manager, and the weekly reminder.
+
+### 4 · Live by the weekly check-in
+Every week the reminder reports: weeks to deadline · learning hours pending vs. plan · claims without an openable artifact · caveats accumulating. Follow Phase 3 (evidence rules) as you work, and run the Phase 4 audit before submitting.
+
+> Reusable every cycle: next review, fill the form again with the new rubric and run it again.
