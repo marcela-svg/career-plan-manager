@@ -1,0 +1,134 @@
+<title>Career Plan Intake</title>
+<style>
+:root{--bg:#f6f8fb;--card:#ffffff;--fg:#1b2430;--muted:#5b6672;--line:#dfe4ea;--accent:#3b7bff;--accent2:#1f7a4d;--warn-bg:#fff7e8;--warn-bd:#b97a0a;--code-bg:#0f1722;--code-fg:#dbe7f5}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0e141c;--card:#161e29;--fg:#e8edf4;--muted:#9aa7b5;--line:#2a3542;--accent:#6ea2ff;--accent2:#4fc08d;--warn-bg:#2a2210;--warn-bd:#d9a13a;--code-bg:#0a0f16;--code-fg:#cfe0f2;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e141c;--card:#161e29;--fg:#e8edf4;--muted:#9aa7b5;--line:#2a3542;--accent:#6ea2ff;--accent2:#4fc08d;--warn-bg:#2a2210;--warn-bd:#d9a13a;--code-bg:#0a0f16;--code-fg:#cfe0f2;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 'Inter',-apple-system,'Segoe UI',Roboto,Arial,sans-serif;margin:0;padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:860px;margin:0 auto}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 22px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:0 0 16px}
+.card h2{font-size:15px;margin:0 0 12px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin:10px 0 3px}
+input[type=text],input[type=date],select,textarea{width:100%;box-sizing:border-box;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:14px}
+textarea{min-height:64px;resize:vertical}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>div{flex:1;min-width:160px}
+.warn{background:var(--warn-bg);border-left:4px solid var(--warn-bd);border-radius:6px;padding:10px 12px;font-size:13.5px;margin-top:10px}
+.comp{border:1px solid var(--line);border-radius:10px;padding:14px;margin:0 0 12px;position:relative}
+.comp .del{position:absolute;top:10px;right:10px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:6px;cursor:pointer;font-size:12px;padding:3px 8px}
+.grp{display:flex;gap:14px;align-items:center;font-size:14px}
+.grp label{display:inline;font-weight:500;color:var(--fg);margin:0}
+button.primary{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
+button.ghost{background:none;border:1.5px dashed var(--accent);color:var(--accent);border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}
+pre{background:var(--code-bg);color:var(--code-fg);border-radius:10px;padding:14px;overflow-x:auto;font-size:12.5px;line-height:1.45;white-space:pre}
+.outhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.copy{background:var(--accent2);color:#fff;border:none;border-radius:7px;padding:7px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.steps{font-size:13.5px;color:var(--muted)}
+.steps b{color:var(--fg)}
+.pill{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:12px;color:var(--muted);margin-left:8px}
+[hidden]{display:none!important}
+</style>
+<main>
+<h1>Career Plan Intake</h1>
+<p class="sub">Carga aquí la rúbrica y los comentarios del manager → genera el input y el comando para ejecutar el sistema <b>career-plan-manager</b> en Claude. <span class="pill">el borrador se guarda en este navegador</span></p>
+
+<div class="card">
+<h2>1 · Ciclo</h2>
+<div class="row">
+<div><label>Track</label><input type="text" id="track" value="Delivery Manager Track v9"></div>
+<div><label>De nivel</label><input type="text" id="fromL" value="II"></div>
+<div><label>A nivel</label><input type="text" id="toL" value="III"></div>
+</div>
+<div class="row">
+<div><label>Inicio del ciclo</label><input type="date" id="start"></div>
+<div><label>Fecha límite de envío</label><input type="date" id="deadline"></div>
+<div><label>Ventana de revisión</label><input type="text" id="window" placeholder="2026-12-02 .. 2026-12-18"></div>
+</div>
+<div class="row">
+<div><label>Regla must-have</label><input type="text" id="ruleMust" value="All must-have competencies at 100%. No exceptions."></div>
+<div><label>Regla nice-to-have</label><input type="text" id="ruleNice" value="100% on at least 8 of 10."></div>
+</div>
+</div>
+
+<div class="card">
+<h2>2 · Destinos (dónde crea las cosas)</h2>
+<div class="row">
+<div><label>Workspace de Linear</label><select id="ws"><option>Cloudnonic</option><option>Elearnify</option><option>Tensorparc</option><option>Otro…</option></select></div>
+<div><label>Carpeta raíz en Drive (nombre)</label><input type="text" id="drive" value="Career Plan — Evidence"></div>
+<div><label>Día del recordatorio semanal</label><select id="day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option selected>Saturday</option></select></div>
+</div>
+<div class="warn">⚠️ El conector de Linear en Claude apunta a <b>un solo workspace a la vez</b>. El comando generado le ordena a Claude verificarlo con <code>whoami</code> antes de escribir y <b>abortar si no coincide</b> con el que elijas aquí.</div>
+</div>
+
+<div class="card">
+<h2>3 · Competencias <span class="pill" id="count">0</span></h2>
+<div id="comps"></div>
+<button class="ghost" id="add">+ Añadir competencia</button>
+</div>
+
+<div class="actions">
+<button class="primary" id="gen">Generar input + comando</button>
+<button class="ghost" id="clear">Limpiar todo</button>
+</div>
+
+<div id="out" hidden>
+<div class="card">
+<div class="outhead"><h2>4 · Input (competencies-input.yaml)</h2><button class="copy" data-t="yaml">Copiar YAML</button></div>
+<pre id="yaml"></pre>
+</div>
+<div class="card">
+<div class="outhead"><h2>5 · Comando para Claude</h2><button class="copy" data-t="prompt">Copiar comando</button></div>
+<pre id="prompt"></pre>
+<p class="steps"><b>Cómo se ejecuta el sistema:</b> ① abre una conversación nueva en Claude con los conectores de <b>Linear y Drive</b> activos → ② pega el comando (el YAML va incluido) → ③ Claude verifica el workspace, crea el <b>proyecto en Linear</b> (1 ticket por competencia, en inglés), el <b>doc de rúbrica verbatim</b> con la capa de expectativas acordadas, el <b>Consolidated Learning Plan</b> fechado hacia atrás, la <b>carpeta de evidencias en Drive</b> compartida con tu manager, y programa el <b>recordatorio semanal</b> → ④ cada semana te llega el check-in: semanas al deadline, deuda de learning, claims sin artefacto y salvedades acumuladas.</p>
+</div>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const comps=$('#comps');
+function compCard(d={}){
+ const el=document.createElement('div');el.className='comp';
+ el.innerHTML=`<button class="del" title="Quitar">✕ quitar</button>
+ <div class="row"><div><label>Nombre (como en la tarjeta)</label><input type="text" class="c-name" value=""></div>
+ <div style="flex:0 0 220px"><label>Grupo</label><div class="grp"><label><input type="radio" name="g${Date.now()}${Math.random()}" class="c-must" checked> must</label><label><input type="radio" name="g${Date.now()}${Math.random()}" class="c-nice"> nice</label></div></div></div>
+ <label>Bullets de la tarjeta — VERBATIM, uno por línea</label><textarea class="c-card"></textarea>
+ <div class="row"><div style="flex:0 0 220px"><label>Fecha del comentario del manager</label><input type="text" class="c-date" placeholder="2026-06-10 08:47"></div>
+ <div><label>Comentario del manager — VERBATIM, un bullet por línea (vacío = sin comentario / STRENGTH)</label><textarea class="c-mgr"></textarea></div></div>`;
+ const radios=el.querySelectorAll('input[type=radio]');const rn='g'+Math.random().toString(36).slice(2);
+ radios.forEach(r=>r.name=rn);
+ el.querySelector('.c-name').value=d.name||'';
+ el.querySelector('.c-card').value=(d.card||[]).join('\n');
+ el.querySelector('.c-date').value=d.date||'';
+ el.querySelector('.c-mgr').value=(d.mgr||[]).join('\n');
+ if(d.group==='nice'){el.querySelector('.c-nice').checked=true;}
+ el.querySelector('.del').onclick=()=>{el.remove();refresh();save();};
+ comps.appendChild(el);refresh();
+}
+function refresh(){$('#count').textContent=comps.children.length;}
+function collect(){
+ return{track:$('#track').value,fromL:$('#fromL').value,toL:$('#toL').value,start:$('#start').value,deadline:$('#deadline').value,window:$('#window').value,ruleMust:$('#ruleMust').value,ruleNice:$('#ruleNice').value,ws:$('#ws').value,drive:$('#drive').value,day:$('#day').value,
+ comps:[...comps.children].map(c=>({name:c.querySelector('.c-name').value,group:c.querySelector('.c-nice').checked?'nice':'must',card:c.querySelector('.c-card').value.split('\n').map(x=>x.trim()).filter(Boolean),date:c.querySelector('.c-date').value,mgr:c.querySelector('.c-mgr').value.split('\n').map(x=>x.trim()).filter(Boolean)}))};
+}
+function save(){try{localStorage.setItem('cpi-draft',JSON.stringify(collect()));}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem('cpi-draft')||'null');if(!d)return false;
+ $('#track').value=d.track||'';$('#fromL').value=d.fromL||'II';$('#toL').value=d.toL||'III';$('#start').value=d.start||'';$('#deadline').value=d.deadline||'';$('#window').value=d.window||'';$('#ruleMust').value=d.ruleMust||'';$('#ruleNice').value=d.ruleNice||'';$('#ws').value=d.ws||'Cloudnonic';$('#drive').value=d.drive||'Career Plan — Evidence';$('#day').value=d.day||'Saturday';
+ (d.comps||[]).forEach(c=>compCard({name:c.name,group:c.group,card:c.card,date:c.date,mgr:c.mgr}));return (d.comps||[]).length>0;}catch(e){return false;}}
+function q(s){return '"'+String(s).replace(/"/g,'\\"')+'"';}
+function yaml(d){
+ let y='cycle:\n  track: '+q(d.track)+'\n  from_level: '+q(d.fromL)+'\n  to_level: '+q(d.toL)+'\n  start: '+(d.start||'YYYY-MM-DD')+'\n  submission_deadline: '+(d.deadline||'YYYY-MM-DD')+'\n  review_window: '+q(d.window)+'\n  rules:\n    must_have: '+q(d.ruleMust)+'\n    nice_to_have: '+q(d.ruleNice)+'\n\ntargets:\n  linear_workspace: '+q(d.ws)+'\n  drive_root_folder: '+q(d.drive)+'\n  weekly_reminder_day: '+q(d.day)+'\n\ncompetencies:\n';
+ d.comps.forEach(c=>{y+='  - name: '+q(c.name)+'\n    group: '+c.group+'\n    card_bullets:\n';
+  c.card.forEach(b=>y+='      - '+q(b)+'\n');
+  if(c.mgr.length){y+='    manager_comment:\n      date: '+q(c.date)+'\n      bullets:\n';c.mgr.forEach(b=>y+='        - '+q(b)+'\n');}
+  else{y+='    manager_comment: null   # no comment — treat as STRENGTH; card bullets are supporting evidence\n';}});
+ return y;}
+$('#add').onclick=()=>{compCard();save();};
+$('#gen').onclick=()=>{const d=collect();const y=yaml(d);$('#yaml').textContent=y;
+ $('#prompt').textContent='/career-plan — set up my career plan.\n\nHARD PRECONDITION: run Linear whoami first. The connected workspace MUST be "'+d.ws+'". If it is any other workspace, STOP and tell me to switch the Linear connector — do not create anything.\n\nThen execute Phase 1 end to end: rubric doc verbatim → agreed-expectations comparison → Linear project (one English ticket per competency, KPIs as acceptance criteria) → Consolidated Learning Plan dated backwards from '+(d.deadline||'the deadline')+' → Drive folder "'+d.drive+'" (one subfolder per competency, manager as reader) → weekly reminder every '+d.day+'.\n\nFinish by sending me the Phase 2 weekly check-in format and this week’s to-do list.\n\nINPUT:\n\n'+y;
+ $('#out').hidden=false;save();window.scrollTo({top:$('#out').offsetTop-20,behavior:'smooth'});};
+$('#clear').onclick=()=>{if(comps.children.length&&!confirm('¿Limpiar todo el borrador?'))return;comps.innerHTML='';$('#out').hidden=true;try{localStorage.removeItem('cpi-draft');}catch(e){}refresh();};
+document.addEventListener('input',save);document.addEventListener('change',save);
+document.querySelectorAll('.copy').forEach(b=>b.onclick=()=>{const t=$('#'+b.dataset.t).textContent;
+ navigator.clipboard.writeText(t).then(()=>{b.textContent='✓ Copiado';setTimeout(()=>b.textContent=b.dataset.t==='yaml'?'Copiar YAML':'Copiar comando',1500);}).catch(()=>{const r=document.createRange();r.selectNodeContents($('#'+b.dataset.t));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);});});
+if(!load())compCard();
+</script>
