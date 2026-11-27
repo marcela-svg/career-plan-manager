@@ -1,0 +1,26 @@
+# Sanitized sample (2 of 18)
+competencies:
+  - name: "Cross-Team Coordination"
+    group: must
+    card_bullets:
+      - "Run 4+ cross-team sync meetings this cycle that produce written decisions. 0 status-only meetings."
+      - "Identify and resolve 4+ cross-team friction points this cycle BEFORE they cause delivery delays."
+      - "Learning: 5h advanced cross-team coordination course + 2 chapters of Team Topologies + run 1 cross-team retro with documented friction reduction."
+    manager_comment:
+      date: "2026-06-10 08:47"
+      bullets:
+        - "Run 2+ cross-team sync meetings this cycle that produce written decisions. 0 status-only meetings."
+        - "Identify and resolve 2+ cross-team friction points this cycle BEFORE they cause delivery delays."
+        - "(learning bullet unchanged)"
+    # → the agreed bar is 2+/2+; the card's 4+/4+ becomes the stretch reading.
+  - name: "English Communication"
+    group: must
+    card_bullets:
+      - "Lead or co-lead 1+ English client status meeting without a script."
+      - "Write 1+ status report or proposal in English. Manager-reviewed with 0 language fixes."
+      - "Learning: 5h advanced business English course + 2 English business talks with brief summaries + lead 1 major English meeting without a script."
+    manager_comment:
+      date: "2026-06-10 08:51"
+      bullets:
+        - "Learning: 5h advanced business English course + watch 2 English business talks with brief summaries + lead 1 major English meeting without a script."
+    # → only the learning was asked; the execution bullets become additional evidence.
