@@ -1,0 +1,25 @@
+# career-plan-manager — input format
+# Transcribe VERBATIM from the track (screenshots). Do not paraphrase.
+cycle:
+  track: "Delivery Manager Track v9"
+  from_level: "II"
+  to_level: "III"
+  start: 2026-06-16
+  submission_deadline: 2026-12-01
+  review_window: "2026-12-02 .. 2026-12-18"
+  rules:
+    must_have: "All must-have competencies at 100%. No exceptions."
+    nice_to_have: "100% on at least 8 of 10."
+
+competencies:
+  - name: "Example Competency"
+    group: must            # must | nice
+    card_bullets:          # the card, verbatim
+      - "KPI 1 exactly as written…"
+      - "KPI 2 exactly as written…"
+      - "Learning: …"
+    manager_comment:       # the manager's 'agreed expectations' comment, verbatim
+      date: "2026-06-16 13:17"
+      bullets:
+        - "…"
+    # If manager_comment differs from card_bullets, the COMMENT is what was asked.
