@@ -6,9 +6,13 @@ description: Turn a career-track rubric (Lattice or similar) into a running prom
 # career-plan — operating instructions
 
 ## Inputs
-- `competencies-input.yaml` (see templates/): competencies with group (must/nice), the card bullets **verbatim**, and the manager's per-competency comments **verbatim** with their dates.
+- `competencies-input.yaml` (see templates/): competencies with group (must/nice), the card bullets **verbatim**, and the manager's per-competency comments **verbatim** with their dates. The intake web form generates this file plus the kickoff command.
+- `targets:` block — Linear workspace, Drive root folder name, weekly reminder day.
 - Cycle dates: start, submission deadline, review window.
 - Tools connected: Linear, Google Drive, a scheduler for the weekly message.
+
+## Phase 0 — Workspace guard (always, before any write)
+Run Linear `whoami`. The connected workspace MUST match `targets.linear_workspace`. If it does not, STOP and ask the user to switch the Linear connector — create nothing. (Connectors point at one workspace at a time; this guard prevents building the plan in a client's workspace.)
 
 ## Phase 1 — Setup (day 1)
 1. **Transcribe first, interpret later.** Store the rubric verbatim in a Linear doc before any planning. Never work from memory of the rubric.
