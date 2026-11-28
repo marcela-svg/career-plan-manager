@@ -57,6 +57,7 @@ pre{background:var(--code-bg);color:var(--code-fg);border-radius:10px;padding:14
 <div><label>Workspace de Linear</label><select id="ws"><option>Cloudnonic</option><option>Elearnify</option><option>Tensorparc</option><option>Otro…</option></select></div>
 <div><label>Carpeta raíz en Drive (nombre)</label><input type="text" id="drive" value="Career Plan — Evidence"></div>
 <div><label>Día del recordatorio semanal</label><select id="day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option selected>Saturday</option></select></div>
+<div><label>Capacidad semanal para learning (h)</label><input type="text" id="cap" placeholder="3"></div>
 </div>
 <div class="warn">⚠️ El conector de Linear en Claude apunta a <b>un solo workspace a la vez</b>. El comando generado le ordena a Claude verificarlo con <code>whoami</code> antes de escribir y <b>abortar si no coincide</b> con el que elijas aquí.</div>
 </div>
@@ -72,6 +73,8 @@ pre{background:var(--code-bg);color:var(--code-fg);border-radius:10px;padding:14
 <button class="ghost" id="clear">Limpiar todo</button>
 </div>
 
+<div id="warns" class="warn" hidden></div>
+<div id="proj" class="warn" hidden style="border-left-color:var(--accent2)"></div>
 <div id="out" hidden>
 <div class="card">
 <div class="outhead"><h2>4 · Input (competencies-input.yaml)</h2><button class="copy" data-t="yaml">Copiar YAML</button></div>
@@ -87,11 +90,51 @@ pre{background:var(--code-bg);color:var(--code-fg);border-radius:10px;padding:14
 <script>
 const $=s=>document.querySelector(s);
 const comps=$('#comps');
+let SAMPLE=null,IMGOK=false,ACCEPT='',LASTCARD=null;
+document.addEventListener('paste',e=>{
+ if(!IMGOK)return;
+ const it=[...(e.clipboardData?.items||[])].find(i=>i.type&&i.type.startsWith('image/'));
+ if(!it)return;
+ const f=it.getAsFile();if(!f)return;
+ const card=(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.comp'))||LASTCARD||comps.lastElementChild;
+ if(!card)return;
+ e.preventDefault();LASTCARD=card;extractShot(card,f);
+});
+(async()=>{try{
+ if(typeof claude==='undefined'||!claude.use)return;
+ SAMPLE=await claude.use('sample');
+ if(!SAMPLE)return;
+ const L=await SAMPLE.limits().catch(()=>null);
+ if(L&&L.images){IMGOK=true;ACCEPT=(L.images.mediaTypes||[]).join(',');
+  document.querySelectorAll('.shotbtn').forEach(b=>b.hidden=false);
+  document.querySelectorAll('.shothint').forEach(h=>h.hidden=false);
+  if(ACCEPT)document.querySelectorAll('.c-shot').forEach(i=>i.accept=ACCEPT);}
+}catch(e){}})();
+const PROMPT_EXTRACT='This is a screenshot of ONE competency from a Lattice career-track page ("Expectativas" / "Alinearse con las expectativas"). Extract EXACTLY, verbatim, in the original language, without translating, paraphrasing or completing anything:\n1. name: the competency title (the heading, e.g. "Risk Management").\n2. card_bullets: every bullet of the CURRENT-level card (the left column, e.g. "Delivery Manager II Advance to Level III"), each complete and verbatim. Do NOT include the right/next-level column.\n3. comment_date: from the manager comment box at the bottom, the date exactly as shown next to the author name (e.g. "10 jun 2026, 8:45 a.m."). Empty string if there is no comment.\n4. comment_bullets: each bullet of the manager comment, verbatim. Empty array if there is no comment.\nReply with ONLY JSON, no other text: {"name": string, "card_bullets": string[], "comment_date": string, "comment_bullets": string[]}';
+async function extractShot(card,file){
+ const st=card.querySelector('.shotstat');
+ if(!SAMPLE||!IMGOK){st.textContent='No disponible en este visor — pega el texto manualmente';return;}
+ st.textContent='⏳ Leyendo pantallazo… (la primera vez Claude te pedirá permiso)';
+ try{
+  const d=await SAMPLE.json(PROMPT_EXTRACT,{images:file,modelTier:'default'});
+  if(d&&typeof d==='object'&&!Array.isArray(d)){
+   const nm=card.querySelector('.c-name');if(d.name&&!nm.value)nm.value=String(d.name);
+   if(Array.isArray(d.card_bullets)&&d.card_bullets.length)card.querySelector('.c-card').value=d.card_bullets.map(String).join('\n');
+   if(d.comment_date)card.querySelector('.c-date').value=String(d.comment_date);
+   if(Array.isArray(d.comment_bullets))card.querySelector('.c-mgr').value=d.comment_bullets.map(String).join('\n');
+   st.textContent='✓ Extraído — compara contra el pantallazo (debe ser verbatim) y marca must/nice';save();
+  }else{st.textContent='No pude estructurar la lectura — intenta de nuevo o pega el texto';}
+ }catch(e){
+  const m={not_granted:'Permiso denegado — pega el texto manualmente',images_unavailable:'Este visor no acepta imágenes — pega el texto',image_rejected:'Archivo no válido — usa JPEG/PNG',rate_limited:'Demasiadas lecturas seguidas — espera un momento y reintenta',invalid_json:'No pude estructurarla — intenta de nuevo o pega el texto',refused:'No pude procesar esa imagen — pega el texto'};
+  st.textContent=(e&&m[e.code])||'Error leyendo la imagen — pega el texto manualmente';
+ }
+}
 function compCard(d={}){
  const el=document.createElement('div');el.className='comp';
  el.innerHTML=`<button class="del" title="Quitar">✕ quitar</button>
  <div class="row"><div><label>Nombre (como en la tarjeta)</label><input type="text" class="c-name" value=""></div>
  <div style="flex:0 0 220px"><label>Grupo</label><div class="grp"><label><input type="radio" name="g${Date.now()}${Math.random()}" class="c-must" checked> must</label><label><input type="radio" name="g${Date.now()}${Math.random()}" class="c-nice"> nice</label></div></div></div>
+ <div style="margin:10px 0 2px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><input type="file" class="c-shot" accept="image/*" hidden><button type="button" class="ghost shotbtn" hidden style="padding:6px 12px;font-size:13px">📷 Llenar desde pantallazo</button><span class="shothint" hidden style="font-size:12px;color:var(--muted)">…o pégala con Ctrl+V / ⌘V, o arrástrala sobre la tarjeta</span><span class="shotstat" style="font-size:12.5px;color:var(--muted)"></span></div>
  <label>Bullets de la tarjeta — VERBATIM, uno por línea</label><textarea class="c-card"></textarea>
  <div class="row"><div style="flex:0 0 220px"><label>Fecha del comentario del manager</label><input type="text" class="c-date" placeholder="2026-06-10 08:47"></div>
  <div><label>Comentario del manager — VERBATIM, un bullet por línea (vacío = sin comentario / STRENGTH)</label><textarea class="c-mgr"></textarea></div></div>`;
@@ -103,28 +146,65 @@ function compCard(d={}){
  el.querySelector('.c-mgr').value=(d.mgr||[]).join('\n');
  if(d.group==='nice'){el.querySelector('.c-nice').checked=true;}
  el.querySelector('.del').onclick=()=>{el.remove();refresh();save();};
+ const sb=el.querySelector('.shotbtn'),sf=el.querySelector('.c-shot');sb.hidden=!IMGOK;el.querySelector('.shothint').hidden=!IMGOK;if(ACCEPT)sf.accept=ACCEPT;
+ el.addEventListener('focusin',()=>{LASTCARD=el;});
+ el.addEventListener('dragover',e=>{if(IMGOK){e.preventDefault();el.style.outline='2px dashed var(--accent)';}});
+ el.addEventListener('dragleave',()=>{el.style.outline='';});
+ el.addEventListener('drop',e=>{el.style.outline='';if(!IMGOK)return;const f=[...(e.dataTransfer?.files||[])].find(x=>x.type&&x.type.startsWith('image/'));if(f){e.preventDefault();LASTCARD=el;extractShot(el,f);}});
+ sb.onclick=()=>sf.click();
+ sf.onchange=()=>{if(sf.files&&sf.files[0])extractShot(el,sf.files[0]);sf.value='';};
  comps.appendChild(el);refresh();
 }
 function refresh(){$('#count').textContent=comps.children.length;}
+function clean(x){return x.replace(/^[\s\u2022*\-\u2013\u25AA\u00B7]+/,'').trim();}
+const DATE_RX=/((?:\d{1,2}\s+(?:ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic|jan|apr|aug|dec)[a-z]*\.?,?\s+\d{4})|(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2},?\s+\d{4})|\d{4}-\d{2}-\d{2})[,.]?\s*(\d{1,2}:\d{2}\s*(?:[ap]\.?\s?m\.?)?)?/i;
+function parseMgr(text,dateVal){
+ let date=(dateVal||'').trim();const out=[];
+ text.split('\n').map(clean).filter(Boolean).forEach(l=>{
+  const dm=l.match(DATE_RX);
+  const noAmPm=l.replace(/\s*[ap]\.?\s?m\.?$/i,'');
+  const isHeader=dm&&l.length<70&&!/[.!?]$/.test(noAmPm);
+  const isName=/^[A-Z\u00C1\u00C9\u00CD\u00D3\u00DA][\w\u00E1\u00E9\u00ED\u00F3\u00FA\u00F1.'-]+(\s+[A-Z\u00C1\u00C9\u00CD\u00D3\u00DA][\w\u00E1\u00E9\u00ED\u00F3\u00FA\u00F1.'-]+){1,3}$/.test(l)&&l.length<40;
+  if(isHeader){if(!date)date=(dm[1]+(dm[2]?' '+dm[2]:'')).trim();return;}
+  if(isName)return;
+  out.push(l);});
+ return{date:date,bullets:out};}
 function collect(){
- return{track:$('#track').value,fromL:$('#fromL').value,toL:$('#toL').value,start:$('#start').value,deadline:$('#deadline').value,window:$('#window').value,ruleMust:$('#ruleMust').value,ruleNice:$('#ruleNice').value,ws:$('#ws').value,drive:$('#drive').value,day:$('#day').value,
- comps:[...comps.children].map(c=>({name:c.querySelector('.c-name').value,group:c.querySelector('.c-nice').checked?'nice':'must',card:c.querySelector('.c-card').value.split('\n').map(x=>x.trim()).filter(Boolean),date:c.querySelector('.c-date').value,mgr:c.querySelector('.c-mgr').value.split('\n').map(x=>x.trim()).filter(Boolean)}))};
+ return{track:$('#track').value,fromL:$('#fromL').value,toL:$('#toL').value,start:$('#start').value,deadline:$('#deadline').value,window:$('#window').value,ruleMust:$('#ruleMust').value,ruleNice:$('#ruleNice').value,ws:$('#ws').value,drive:$('#drive').value,day:$('#day').value,cap:($('#cap')?$('#cap').value.trim():''),
+ comps:[...comps.children].map(c=>{const pm=parseMgr(c.querySelector('.c-mgr').value,c.querySelector('.c-date').value);return{name:c.querySelector('.c-name').value,group:c.querySelector('.c-nice').checked?'nice':'must',card:c.querySelector('.c-card').value.split('\n').map(clean).filter(Boolean),date:pm.date,mgr:pm.bullets}})};
 }
 function save(){try{localStorage.setItem('cpi-draft',JSON.stringify(collect()));}catch(e){}}
 function load(){try{const d=JSON.parse(localStorage.getItem('cpi-draft')||'null');if(!d)return false;
- $('#track').value=d.track||'';$('#fromL').value=d.fromL||'II';$('#toL').value=d.toL||'III';$('#start').value=d.start||'';$('#deadline').value=d.deadline||'';$('#window').value=d.window||'';$('#ruleMust').value=d.ruleMust||'';$('#ruleNice').value=d.ruleNice||'';$('#ws').value=d.ws||'Cloudnonic';$('#drive').value=d.drive||'Career Plan — Evidence';$('#day').value=d.day||'Saturday';
+ $('#track').value=d.track||'';$('#fromL').value=d.fromL||'II';$('#toL').value=d.toL||'III';$('#start').value=d.start||'';$('#deadline').value=d.deadline||'';$('#window').value=d.window||'';$('#ruleMust').value=d.ruleMust||'';$('#ruleNice').value=d.ruleNice||'';$('#ws').value=d.ws||'Cloudnonic';if($('#cap'))$('#cap').value=d.cap||'';$('#drive').value=d.drive||'Career Plan — Evidence';$('#day').value=d.day||'Saturday';
  (d.comps||[]).forEach(c=>compCard({name:c.name,group:c.group,card:c.card,date:c.date,mgr:c.mgr}));return (d.comps||[]).length>0;}catch(e){return false;}}
 function q(s){return '"'+String(s).replace(/"/g,'\\"')+'"';}
 function yaml(d){
- let y='cycle:\n  track: '+q(d.track)+'\n  from_level: '+q(d.fromL)+'\n  to_level: '+q(d.toL)+'\n  start: '+(d.start||'YYYY-MM-DD')+'\n  submission_deadline: '+(d.deadline||'YYYY-MM-DD')+'\n  review_window: '+q(d.window)+'\n  rules:\n    must_have: '+q(d.ruleMust)+'\n    nice_to_have: '+q(d.ruleNice)+'\n\ntargets:\n  linear_workspace: '+q(d.ws)+'\n  drive_root_folder: '+q(d.drive)+'\n  weekly_reminder_day: '+q(d.day)+'\n\ncompetencies:\n';
+ let y='cycle:\n  track: '+q(d.track)+'\n  from_level: '+q(d.fromL)+'\n  to_level: '+q(d.toL)+'\n  start: '+(d.start||'YYYY-MM-DD')+'\n  submission_deadline: '+(d.deadline||'YYYY-MM-DD')+'\n  review_window: '+q(d.window)+'\n  rules:\n    must_have: '+q(d.ruleMust)+'\n    nice_to_have: '+q(d.ruleNice)+'\n\ntargets:\n  linear_workspace: '+q(d.ws)+'\n  drive_root_folder: '+q(d.drive)+'\n  weekly_reminder_day: '+q(d.day)+'\n'+(d.cap?('  weekly_capacity_hours: '+q(d.cap)+'\n'):'')+'\ncompetencies:\n';
  d.comps.forEach(c=>{y+='  - name: '+q(c.name)+'\n    group: '+c.group+'\n    card_bullets:\n';
   c.card.forEach(b=>y+='      - '+q(b)+'\n');
   if(c.mgr.length){y+='    manager_comment:\n      date: '+q(c.date)+'\n      bullets:\n';c.mgr.forEach(b=>y+='        - '+q(b)+'\n');}
   else{y+='    manager_comment: null   # no comment — treat as STRENGTH; card bullets are supporting evidence\n';}});
  return y;}
 $('#add').onclick=()=>{compCard();save();};
-$('#gen').onclick=()=>{const d=collect();const y=yaml(d);$('#yaml').textContent=y;
- $('#prompt').textContent='/career-plan — set up my career plan.\n\nHARD PRECONDITION: run Linear whoami first. The connected workspace MUST be "'+d.ws+'". If it is any other workspace, STOP and tell me to switch the Linear connector — do not create anything.\n\nThen execute Phase 1 end to end: rubric doc verbatim → agreed-expectations comparison → Linear project (one English ticket per competency, KPIs as acceptance criteria) → Consolidated Learning Plan dated backwards from '+(d.deadline||'the deadline')+' → Drive folder "'+d.drive+'" (one subfolder per competency, manager as reader) → weekly reminder every '+d.day+'.\n\nFinish by sending me the Phase 2 weekly check-in format and this week’s to-do list.\n\nINPUT:\n\n'+y;
+$('#gen').onclick=()=>{const d=collect();const y=yaml(d);
+ const w=[];
+ if(!d.start)w.push('Falta la fecha de inicio del ciclo');
+ if(!d.deadline)w.push('Falta el deadline de envío');
+ if(!d.window)w.push('La ventana de revisión está vacía');
+ if(!d.comps.length)w.push('No hay competencias');
+ d.comps.forEach(c=>{if(!c.name)w.push('Hay una competencia sin nombre');if(c.mgr.length&&!c.date)w.push('Falta la fecha del comentario en '+(c.name||'una competencia'));if(!c.card.length)w.push((c.name||'Una competencia')+' no tiene bullets de tarjeta');});
+ if(d.ruleNice&&d.comps.length&&!d.comps.some(c=>c.group==='nice'))w.push('Definiste regla nice-to-have pero ninguna competencia está marcada como "nice" (revisa los selectores must/nice)');
+ const wb=$('#warns');if(w.length){wb.hidden=false;wb.innerHTML='⚠️ <b>Revisa antes de ejecutar:</b><br>\u2022 '+w.join('<br>\u2022 ');}else{wb.hidden=true;wb.innerHTML='';}
+ $('#yaml').textContent=y;
+ const pj=$('#proj');
+ if(d.cap&&d.start&&d.deadline){
+  const wks=Math.max(0,Math.floor((new Date(d.deadline)-new Date(d.start))/(7*864e5)));
+  const capTot=Math.round(((parseFloat(d.cap)||0)*wks)*10)/10;
+  let declared=0;d.comps.forEach(c=>(c.mgr.length?c.mgr:c.card).forEach(b=>{if(/^learning/i.test(b)){const hs=b.match(/(\d+(?:[.,]\d+)?)\s*h\b/gi)||[];hs.forEach(h=>declared+=parseFloat(h.replace(',','.'))||0);}}));
+  pj.hidden=false;
+  pj.innerHTML='\uD83D\uDCCA <b>Proyecci\u00f3n r\u00e1pida:</b> '+wks+' semanas \u00d7 '+d.cap+' h = <b>'+capTot+' h de capacidad</b>. Horas de curso declaradas en los bullets de learning: \u2248 <b>'+declared+' h</b> (sin contar lecturas ni ejercicios). '+(declared>capTot?'\u26A0\uFE0F Solo los cursos ya superan tu capacidad \u2014 ajusta horas/semana o alcance.':'El veredicto completo (horas reales del plan vs capacidad) te lo da Claude al crear el plan.');
+ }else{pj.hidden=true;pj.innerHTML='';}
+ $('#prompt').textContent='/career-plan — set up my career plan.\n\nHARD PRECONDITION: run Linear whoami first. The connected workspace MUST be "'+d.ws+'". If it is any other workspace, STOP and tell me to switch the Linear connector — do not create anything.\n\nThen execute Phase 1 end to end: rubric doc verbatim → agreed-expectations comparison → Linear project (one English ticket per competency, KPIs as acceptance criteria) → Consolidated Learning Plan dated backwards from '+(d.deadline||'the deadline')+' → Drive folder "'+d.drive+'" (one subfolder per competency, manager as reader) → weekly reminder every '+d.day+'.\n\nExecution layout: organize delivery in the team\u2019s TWO-WEEK cycles \u2014 assign each competency ticket and each learning task to the existing team cycle that matches its planned dates. If the team has no cycles enabled, tell me and use due dates instead; never change team cycle settings without asking me first.\n\n'+(d.cap?('Feasibility check (part of the initial result): my weekly learning capacity is '+d.cap+' h/week. After building the learning plan, compare total planned learning hours vs (weeks to the deadline \u00d7 '+d.cap+' h) and state plainly whether the plan FITS or NOT; if not, by how many hours, with options (more weekly hours, earlier starts, or trimming under the N-of-M rule). Also use this capacity for the weekly pacing red-flag.\n\n'):('Before building the learning plan, ASK ME how many hours per week I will dedicate to learning, then give a feasibility verdict: total planned hours vs (weeks \u00d7 capacity) \u2014 state plainly whether the plan fits.\n\n'))+'Finish by sending me the Phase 2 weekly check-in format and this week’s to-do list.\n\nINPUT:\n\n'+y;
  $('#out').hidden=false;save();window.scrollTo({top:$('#out').offsetTop-20,behavior:'smooth'});};
 $('#clear').onclick=()=>{if(comps.children.length&&!confirm('¿Limpiar todo el borrador?'))return;comps.innerHTML='';$('#out').hidden=true;try{localStorage.removeItem('cpi-draft');}catch(e){}refresh();};
 document.addEventListener('input',save);document.addEventListener('change',save);
