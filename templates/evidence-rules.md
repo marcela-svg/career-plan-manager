@@ -10,5 +10,6 @@
 8. **Distinguish implementation / technical validation / adoption / business results** — claim each only at its real stage.
 9. **Everything in the package**: evidence embedded (screenshots, certificates full-size); links as verification pointers, not as the content; what can't embed (repos, recordings, boards) = representative screenshot + link.
 10. **Shared accounts declared**: claim only your own completions, with supporting authorship artifacts.
-11. **Accessibility**: every link openable by the reviewer, verified link-by-link before submission.
-12. **Submission = form completed + confirmation email saved.** Nothing less.
+11. **Accessibility — verified, never assumed**: inventory every unique link destination in the package (by system: Drive, boards, tickets, chat permalinks, repos), check each system's actual permissions for the reviewer (file ACLs, board roles, workspace membership — inherited access is where gaps hide), and classify each as **confirmed / inferred / not verifiable**. A real cycle found 3 documents and 9 boards visible only to the owner despite "shared" folders.
+12. **Quote fidelity**: anything labeled "verbatim" is character-exact; any omission is declared with "(…)" — never silently dropped, even a parenthetical list of course examples.
+13. **Submission = form completed + confirmation email saved.** Nothing less.
