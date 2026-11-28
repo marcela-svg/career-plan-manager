@@ -4,6 +4,8 @@
 - [ ] Certificates embedded full-size, with verification codes
 - [ ] Self-assessment per the official template (separate document if the process asks)
 - [ ] Candidate-written pieces (walk-through, application letter) — personally written, no AI label needed because none applies
-- [ ] Link-by-link access review as the reviewer
+- [ ] Link-access audit: unique destinations inventoried; the reviewer's access verified per system (file permissions, board roles, workspace membership) and classified confirmed / inferred / not verifiable
+- [ ] Evaluator simulation run with a second AI (templates/evaluator-simulation.md) and every BLOCKER closed
+- [ ] Counter cascade swept: after any competency changes state, every surface that prints counters (cover, overview, map, self-assessment, gallery, closing, TOC) updated — search the package for the stale value
 - [ ] Package ≤ size limit; counters reflect the real state at assembly date
 - [ ] Official form submitted + confirmation email saved → only then mark "submitted"
