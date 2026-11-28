@@ -27,7 +27,7 @@ Feed it `templates/competencies-input.yaml` (the rubric transcribed verbatim, in
 4. At mid-cycle and pre-submission, run the skill's audit mode: every claim → openable artifact check.
 
 ## Example
-`examples/dm2-to-dm3/` — a sanitized case study of the real cycle this kit comes from: timeline, what the weekly cadence caught, and the final numbers (16/16 claimed competencies fully evidenced, submitted ahead of deadline).
+`examples/dm2-to-dm3/` — a sanitized case study of the real cycle this kit comes from: timeline, what the weekly cadence caught, and the final numbers (17/17 claimed competencies fully evidenced — 8/8 must-have, 9/10 nice-to-have — submitted ahead of deadline).
 
 
 ## How to use this system (anyone)
@@ -38,10 +38,10 @@ Feed it `templates/competencies-input.yaml` (the rubric transcribed verbatim, in
 Download this repository (**Code → Download ZIP**), zip the contents of the `career-plan-manager` folder (SKILL.md at the zip root) — or grab the ready-made `.skill` file from the latest **Release** — and upload it to Claude as a skill.
 
 ### 2 · Fill the intake form
-Open the **Career Plan Intake** page (`intake/index.html` — download it and open it in your browser, or use the shared link in this repo's About section). Enter your cycle dates, pick the **Linear workspace** where your plan should live, and transcribe each competency **verbatim**: the card bullets and your manager's comment with its date (leave the comment empty if the competency has none — it is treated as a STRENGTH). The form generates your `competencies-input.yaml` and the exact kickoff command.
+Open the **Career Plan Intake** page (shared link in this repo's About section, or `intake/index.html`). Enter your cycle dates, your **weekly learning capacity (hours)** and the **Linear workspace** where your plan should live. For each competency, either press **“📷 Llenar desde pantallazo”** and upload its capture — Claude extracts the name, card bullets, manager comment and date; **verify the result is verbatim** against the capture — or paste the text by hand (the form cleans pasted author/date headers and warns about missing fields; an empty comment is treated as a STRENGTH). The form shows a quick capacity projection and generates your `competencies-input.yaml` plus the exact kickoff command. The screenshot extraction runs on the shared claude.ai page and asks your permission once; a downloaded local copy works in manual mode.
 
 ### 3 · Run it in Claude
-Open a new Claude conversation with Linear + Drive connected and paste the command. The skill first verifies the workspace with `whoami` and **refuses to create anything in the wrong one** (Phase 0). It then builds: the rubric doc (verbatim) with the agreed-expectations comparison, the Linear project (one English ticket per competency), the Consolidated Learning Plan dated backwards from your deadline, the Drive evidence folder shared with your manager, and the weekly reminder.
+Open a new Claude conversation with Linear + Drive connected and paste the command. The skill first verifies the workspace with `whoami` and **refuses to create anything in the wrong one** (Phase 0). It then builds: the rubric doc (verbatim) with the agreed-expectations comparison, the Linear project (one English ticket per competency), the Consolidated Learning Plan dated backwards from your deadline, the Drive evidence folder shared with your manager, and the weekly reminder; it lays the tickets out in the team's **two-week cycles** and closes with a **feasibility verdict** — planned learning hours vs your weekly capacity — so you know upfront whether the plan fits.
 
 ### 4 · Live by the weekly check-in
 Every week the reminder reports: weeks to deadline · learning hours pending vs. plan · claims without an openable artifact · caveats accumulating. Follow Phase 3 (evidence rules) as you work, and run the Phase 4 audit before submitting.
